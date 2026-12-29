@@ -36,3 +36,6 @@ typing-extensions==4.16.0
 typing-inspection==0.4.4
 click==8.5.0
 h11==0.16.0
+# FastAPI 0.161 importon modulin `opentelemetry._logs`, i vjetruar qe nga 1.46.0.
+# Pina ngrihet bashke me FastAPI-n, kur ai te kaloje te `opentelemetry.logs`.
+opentelemetry-api==1.45.3
