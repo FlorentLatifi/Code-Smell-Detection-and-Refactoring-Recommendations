@@ -12,7 +12,7 @@ approaches, and proposes refactorings that are verified before they are offered.
 | Approach | How it works |
 |---|---|
 | A. Rules and metrics | Detection strategies from Lanza & Marinescu (2006), thresholds from the literature |
-| B. Machine learning | Random forest and gradient boosting over the metric vector, labelled with the MLCQ dataset |
+| B. Machine learning | Logistic regression, random forest and gradient boosting over the metric vector, labelled with the MLCQ dataset |
 | C. Refactoring engine | Deterministic AST transformations from Fowler's catalogue, each verified with `javac` |
 
 Everything runs locally on open-source tools; no paid service is involved.
@@ -45,16 +45,20 @@ Changes are listed in [`CHANGELOG.md`](CHANGELOG.md). To report a security probl
 see [`SECURITY.md`](SECURITY.md).
 
 **Results.** All three approaches are evaluated on 4,534 samples from 512 Java
-repositories, with ground truth from professional reviewers (MLCQ). Splits are grouped
+repositories, with ground truth from professional reviewers (MLCQ). Most samples are
+reviewed for two smells, so 9,046 sample-smell pairs are scored. Splits are grouped
 by repository, never random by row, and the majority-class baseline never fires, so
 every score below is real learning rather than exploited class imbalance.
 
 | Smell | A: MCC | B: MCC | Best model |
 |---|---|---|---|
-| Long Method | 0.580 | **0.724** | random forest |
-| Feature Envy | 0.271 | **0.696** | gradient boosting |
-| Data Class | 0.275 | **0.498** | random forest |
-| Blob | 0.232 | **0.488** | gradient boosting |
+| Long Method | 0.617 | **0.723** | random forest |
+| Feature Envy | 0.243 | 0.321 | gradient boosting |
+| Data Class | 0.367 | **0.473** | gradient boosting |
+| Blob | 0.336 | **0.539** | logistic regression |
+
+The models beat the published rules on three of the four smells. On Feature Envy the
+95% interval of the difference includes zero, so that lead could be chance.
 
 The refactoring engine applies Guard Clauses, Extract Method and Introduce Parameter
 Object (for `private` methods). It proposes two more without applying them, because
@@ -162,14 +166,18 @@ dhe analiza ekzekutohet lokalisht.
 ## Gjendja
 
 Të tria qasjet janë të vlerësuara mbi **4 534 mostra nga 512 depo Java**, me të vërtetën
-bazë nga rishikues profesionistë (MLCQ). Numrat rigjenerohen me një komandë.
+bazë nga rishikues profesionistë (MLCQ). Shumica e mostrave janë rishikuar për dy erëra,
+ndaj vlerësohen 9 046 çifte mostër-erë. Numrat rigjenerohen me një komandë.
 
 | Erë | A: MCC | B: MCC | Modeli më i mirë |
 |---|---|---|---|
-| Long Method | 0.580 | **0.724** | random forest |
-| Feature Envy | 0.271 | **0.696** | gradient boosting |
-| Data Class | 0.275 | **0.498** | random forest |
-| Blob | 0.232 | **0.488** | gradient boosting |
+| Long Method | 0.617 | **0.723** | random forest |
+| Feature Envy | 0.243 | 0.321 | gradient boosting |
+| Data Class | 0.367 | **0.473** | gradient boosting |
+| Blob | 0.336 | **0.539** | regresion logjistik |
+
+Modelet i kalojnë rregullat e publikuara te tri nga katër erërat. Te Feature Envy
+intervali 95% i dallimit e përfshin zeron, ndaj ajo përparësi mund të jetë rastësi.
 
 Modeli i shumicës nuk ndez asnjëherë për asnjë erë, ndaj çdo shifër më sipër është
 mësim i vërtetë dhe jo çekuilibër i shfrytëzuar. Ndarja është e grupuar sipas depos,
